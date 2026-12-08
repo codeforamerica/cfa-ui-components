@@ -48,7 +48,7 @@ end
 group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
-  gem "cuprite", "~> 0.21"
+  gem "cuprite", "~> 0.22"
 end
 
 gem "lookbook"
