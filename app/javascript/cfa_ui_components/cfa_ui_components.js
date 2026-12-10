@@ -6,6 +6,7 @@ import select from "./select";
 import alpineStoreResync from "./alpine_store_resync";
 import installSensitiveFieldReload from "./sensitive_field_reload";
 import installAnalyticsEmitter from "./analytics_emitter";
+import installTouchActiveState from "./touch_active_state";
 
 Alpine.plugin(mask);
 Alpine.plugin(focus);
@@ -17,3 +18,4 @@ Alpine.start();
 
 installSensitiveFieldReload();
 installAnalyticsEmitter();
+installTouchActiveState();
