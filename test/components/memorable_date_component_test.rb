@@ -7,13 +7,34 @@ class DatePickerTestModel
   include ActiveModel::Model
   include ActiveModel::Attributes
 
-  attribute :my_date
+  attribute :my_date, :date
+end
+
+# Mimics an ActiveRecord object after a failed multiparameter date cast: the
+# cast attribute is nil, but attributes_before_type_cast still holds the raw
+# {1i,2i,3i} parts the user submitted. Plain ActiveModel::Attributes supports
+# neither multiparameter assignment nor attributes_before_type_cast, so we
+# supply them by hand.
+class InvalidDateTestModel
+  include ActiveModel::Model
+  include ActiveModel::Attributes
+
+  attribute :my_date, :date
+
+  def initialize(raw_parts)
+    super()
+    @raw_parts = raw_parts
+  end
+
+  def attributes_before_type_cast
+    {"my_date" => @raw_parts}
+  end
 end
 
 class MemorableDateComponentTest < ViewComponent::TestCase
-  def build_form
+  def build_form(model = DatePickerTestModel.new)
     f = nil
-    vc_test_controller.view_context.form_with(url: "/", model: DatePickerTestModel.new) { |fb| f = fb }
+    vc_test_controller.view_context.form_with(url: "/", model:) { |fb| f = fb }
     f
   end
 
@@ -67,6 +88,44 @@ class MemorableDateComponentTest < ViewComponent::TestCase
 
     assert_selector "fieldset[aria-labelledby='external-heading']"
     assert_no_selector "legend"
+  end
+
+  def test_helper_text_renders_without_legend_when_label_blank
+    render_inline(MemorableDateComponent.new(
+      form: build_form,
+      method: :my_date,
+      label: "",
+      aria_labelledby: "external-heading",
+      helper_text: "For example: August 28 1986"
+    ))
+
+    assert_no_selector "legend"
+    assert_selector "fieldset > p#date_picker_test_model_my_date_help.help_text", text: "For example: August 28 1986"
+    assert_selector "input#date_picker_test_model_my_date_3i[aria-describedby='date_picker_test_model_my_date_help']"
+  end
+
+  def test_hide_label_renders_sr_only_legend
+    render_inline(MemorableDateComponent.new(
+      form: build_form,
+      method: :my_date,
+      label: "Issue date",
+      hide_label: true
+    ))
+
+    assert_selector "fieldset.memorable-date > legend.sr-only", text: "Issue date", visible: :all
+  end
+
+  def test_hide_label_keeps_helper_text_visible_outside_legend
+    render_inline(MemorableDateComponent.new(
+      form: build_form,
+      method: :my_date,
+      label: "Issue date",
+      hide_label: true,
+      helper_text: "For example: August 28 1986"
+    ))
+
+    assert_selector "fieldset > p#date_picker_test_model_my_date_help.help_text", text: "For example: August 28 1986"
+    assert_no_selector "legend #date_picker_test_model_my_date_help", visible: :all
   end
 
   def test_raises_when_label_blank_and_no_aria_labelledby
@@ -187,6 +246,37 @@ class MemorableDateComponentTest < ViewComponent::TestCase
 
     assert_selector "span.option-label", text: "January"
     assert_selector "span.option-label", text: "December"
+  end
+
+  # TEF-829: when the user submits an unparseable date (e.g. Feb 31), Rails
+  # casts my_date to nil but keeps the raw parts in attributes_before_type_cast.
+  # The fields must re-render exactly what the user typed instead of going blank.
+  def test_invalid_date_re_renders_the_users_raw_input
+    model = InvalidDateTestModel.new({1 => "2020", 2 => "2", 3 => "31"})
+    assert_nil model.my_date # the cast failed
+
+    render_inline(MemorableDateComponent.new(form: build_form(model), method: :my_date, label: "Date of birth"))
+
+    assert_selector "input#invalid_date_test_model_my_date_3i[value='31']"
+    assert_selector "input#invalid_date_test_model_my_date_1i[value='2020']"
+    assert_selector "input[name='invalid_date_test_model[my_date(2i)]'][value='2']", visible: :all
+  end
+
+  def test_valid_date_renders_from_the_cast_value
+    model = DatePickerTestModel.new(my_date: Date.new(1999, 3, 7))
+
+    render_inline(MemorableDateComponent.new(form: build_form(model), method: :my_date, label: "Date of birth"))
+
+    assert_selector "input#date_picker_test_model_my_date_3i[value='7']"
+    assert_selector "input#date_picker_test_model_my_date_1i[value='1999']"
+    assert_selector "input[name='date_picker_test_model[my_date(2i)]'][value='3']", visible: :all
+  end
+
+  def test_day_and_year_fields_have_numeric_inputmode
+    render_inline(MemorableDateComponent.new(form: build_form, method: :my_date, label: "Date of birth"))
+
+    assert_selector "input#date_picker_test_model_my_date_3i[inputmode='numeric']"
+    assert_selector "input#date_picker_test_model_my_date_1i[inputmode='numeric']"
   end
 
   def test_month_options_render_in_spanish_when_locale_is_es

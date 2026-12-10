@@ -1,35 +1,12 @@
-form {
-    @apply cfa-stack;
-}
+/* Bare `form`/`input`/`textarea`/`select` appearance moved to base/forms.css
+   (cfa-base layer) so this components bundle stays class-scoped and doesn't
+   restyle a host app's own form elements. */
 
+/* `mx-0`, not `m-0`: only the browser's default fieldset margin is horizontal
+   (`0 2px`). Zeroing vertical margin too would clobber layout spacing like
+   `.cfa-card > * + *`. */
 .fieldset-group {
-    @apply border-none p-0 m-0 min-w-0;
-}
-
-input[type="text"],
-input[type="number"],
-input[type="email"],
-input[type="tel"],
-input[type="date"],
-input[type="search"],
-input[type="password"],
-input[type="url"],
-textarea,
-select {
-    @apply border border-border-default rounded px-cfa-sm py-cfa-sm bg-white text-text-default;
-
-    &:focus-visible {
-        @apply outline-2 outline-offset-2 outline-focus;
-    }
-
-    &:disabled {
-        @apply bg-background-disabled text-text-disabled border-border-disabled cursor-not-allowed;
-    }
-}
-
-input[type="text"] {
-  height: 40px;
-  padding: 8px;
+    @apply border-none p-0 mx-0 min-w-0;
 }
 
 .form_item {
@@ -317,9 +294,10 @@ input[type="text"] {
 }
 
 .memorable-date {
+  @apply cfa-stack-sm;
   border: 0;
   padding: 0;
-  margin: 0;
+  margin-inline: 0;
   min-inline-size: 0;
 
   & .help_text {
@@ -336,10 +314,6 @@ input[type="text"] {
     border-color: var(--color-focus);
   }
 }
-.select-field {
-  @apply space-y-cfa-sm;
-}
-
 .select-field__wrapper {
   @apply w-full max-w-sm;
 }

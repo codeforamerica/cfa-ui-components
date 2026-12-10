@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class MemorableDateComponent < AttributeBoundFormElementComponent
-  def initialize(form:, method:, label:, label_day: nil, label_month: nil, label_month_select: nil, label_year: nil, placeholder_day: nil, placeholder_year: nil, helper_text: nil, aria_labelledby: nil, css_class: nil, input_attrs: {})
+  def initialize(form:, method:, label:, label_day: nil, label_month: nil, label_month_select: nil, label_year: nil, placeholder_day: nil, placeholder_year: nil, helper_text: nil, aria_labelledby: nil, hide_label: false, css_class: nil, input_attrs: {})
     raise ArgumentError, "must provide a non-blank label: or aria_labelledby:" if label.blank? && aria_labelledby.nil?
     if input_attrs.key?(:id)
       raise ArgumentError, "MemorableDateComponent forwards input_attrs to the " \
@@ -19,6 +19,7 @@ class MemorableDateComponent < AttributeBoundFormElementComponent
     @placeholder_year = placeholder_year || I18n.t("cfaui.memorable_date.placeholder_year")
     @helper_text = helper_text
     @aria_labelledby = aria_labelledby
+    @hide_label = hide_label
   end
 
   private
@@ -66,7 +67,26 @@ class MemorableDateComponent < AttributeBoundFormElementComponent
     month_options.find_index { |_, value| value.to_s == month_value.to_s } || 0
   end
 
-  def month_value = date&.month
-  def day_value = date&.day
-  def year_value = date&.year
+  def raw_date_parts
+    return nil unless @form.object.respond_to?(:attributes_before_type_cast)
+    raw = @form.object.attributes_before_type_cast[@method.to_s]
+    return raw if raw.is_a?(Hash)
+    nil
+  end
+
+  def raw_date_part(part)
+    raw_date_parts&.[](part) || raw_date_parts&.[](part.to_s)
+  end
+
+  def month_value
+    raw_date_part(2).presence || date&.month
+  end
+
+  def day_value
+    raw_date_part(3).presence || date&.day
+  end
+
+  def year_value
+    raw_date_part(1).presence || date&.year
+  end
 end

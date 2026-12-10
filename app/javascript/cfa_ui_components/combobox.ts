@@ -240,8 +240,11 @@ const comboboxInput = (el: ElementWithXAttributes<HTMLElement>, Alpine: Alpine) 
         },
         'x-init'() {
             this.inputEl = el;
-            // placeholderText has index of 0
-            if(this.selectEl.selectedIndex != 0) {
+            // Prefill only when a real option is selected. We can't key off
+            // selectedIndex: Rails omits the placeholder <option> once a value
+            // is selected, so the first real option sits at index 0 too. The
+            // empty-valued placeholder is the only option with value === ''.
+            if(this.selectEl.value !== '') {
                 this.setInitialValue(this.selectEl);
             }
         },
@@ -322,9 +325,8 @@ const comboboxToggleButton = (el: ElementWithXAttributes<HTMLElement>, Alpine: A
         ':type'() {
             return 'button'
         },
-        ':aria-label'() {
-            return 'toggle options'
-        },
+        // aria-label is rendered server-side (localized) on the button; don't
+        // clobber it here with a hardcoded English string.
         ':tabindex'() {
             return '-1'
         },
