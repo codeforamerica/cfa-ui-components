@@ -6,11 +6,20 @@
   x-cloak
   x-data="{
     open: false,
+    openedAt: 0,
 
     toggle() {
+      // x-trap activates 15ms after opening even if closed by then, trapping focus on a hidden modal.
+      const closingTooSoon = this.open && Date.now() - this.openedAt < 20;
+      if (closingTooSoon) {
+        setTimeout(() => this.open && this.toggle(), 20);
+        return;
+      }
+
       this.open = !this.open;
 
       if (this.open) {
+        this.openedAt = Date.now();
         this.$nextTick(() => {
           this.$refs.modalTitle.focus({ preventScroll: true });
         });
