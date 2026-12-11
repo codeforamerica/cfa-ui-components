@@ -9,7 +9,7 @@
            item_state = state_for(item_value)
            checkbox_attrs = {
              "x-model" => "$store.#{store_key}",
-             :class => class_names("cfa-checkbox", box_classes, "rounded", border_class)
+             :class => class_names("cfa-checkbox", box_classes, border_class)
            }
            if @scope.present?
              input_id = "#{@form.object_name}_#{@method}_#{item_value}_#{@scope}"

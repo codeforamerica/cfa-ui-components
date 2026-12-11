@@ -44,6 +44,20 @@ class CheckboxesComponentTest < ViewComponent::TestCase
     assert_no_selector "input[type='checkbox'].h-6.w-6"
   end
 
+  def test_small_variant_uses_1px_corners
+    render_inline(CheckboxesComponent.new(
+      form: build_form,
+      method: :checkboxes_field,
+      collection: simple_collection,
+      item_value_method: :value,
+      item_label_method: :label,
+      small: true,
+      legend: "Pick some"
+    ))
+    assert_selector "input[type='checkbox'][class~='rounded-[1px]']", count: 2
+    assert_no_selector "input[type='checkbox'].rounded"
+  end
+
   def test_default_uses_regular_box
     render_inline(CheckboxesComponent.new(
       form: build_form,
@@ -54,6 +68,8 @@ class CheckboxesComponentTest < ViewComponent::TestCase
       legend: "Pick some"
     ))
     assert_selector "input[type='checkbox'].h-6.w-6", count: 2
+    assert_selector "input[type='checkbox'].rounded", count: 2
+    assert_no_selector "input[type='checkbox'][class~='rounded-[1px]']"
   end
 
   def test_renders_fieldset
