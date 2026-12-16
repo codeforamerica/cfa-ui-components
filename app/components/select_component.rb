@@ -33,6 +33,7 @@ class SelectComponent < AttributeBoundFormElementComponent
       value: current_value,
       label: current_label,
       activeIndex: initial_active_index,
+      placeholder: placeholder_label,
       disabled: @disabled,
       buttonId: input_id,
       listboxId: "#{input_id}-listbox"
