@@ -58,11 +58,18 @@ export default function (Alpine: Alpine) {
       if (this.disabled) return;
       const opt = this.options[i];
       if (!opt) return;
+      const changed = this.value !== String(opt.value);
       this.value = String(opt.value);
       this.label = opt.label;
       this.activeIndex = i;
       this.closeList();
       this.$refs.button?.focus();
+      // Fire `change` like a native <select>, once x-model has synced the hidden input.
+      if (changed) {
+        this.$nextTick(() => {
+          this.$root.querySelector("input[type=hidden]")?.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+      }
     },
 
     onTypeahead(char: string) {
