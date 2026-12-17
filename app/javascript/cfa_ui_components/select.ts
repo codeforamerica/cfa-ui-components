@@ -75,8 +75,14 @@ export default function (Alpine: Alpine) {
     },
 
     // Programmatic reset for callers outside the component; fires no `change`.
+    // An unknown value is ignored (unlike a native <select>, which blanks) so a
+    // typo can't silently wipe the user's choice.
     setValue(value: string) {
       const index = this.options.findIndex((option) => option.value === String(value));
+      if (index === -1 && String(value) !== "") {
+        console.warn(`cfaSelect: no option with value ${JSON.stringify(value)}`);
+        return;
+      }
       const option = this.options[index];
       this.value = option ? option.value : "";
       this.label = option ? option.label : this.placeholder;

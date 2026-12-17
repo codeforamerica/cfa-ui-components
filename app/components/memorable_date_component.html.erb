@@ -1,9 +1,12 @@
 <fieldset class="<%= class_names("memorable-date", @css_class) %>"
   x-data="{
+    setValue({ year, month, day }) {
+      Alpine.$data(this.$refs.month.querySelector('.cfa-custom-select')).setValue(String(month ?? ''));
+      this.$refs.day.value = day ?? '';
+      this.$refs.year.value = year ?? '';
+    },
     clear() {
-      Alpine.$data(this.$refs.month.querySelector('.cfa-custom-select')).clear();
-      this.$refs.day.value = '';
-      this.$refs.year.value = '';
+      this.setValue({});
     }
   }"
   <% if @aria_labelledby %>aria-labelledby="<%= @aria_labelledby %>"<% end %>>

@@ -30,24 +30,4 @@ class SelectChangeEventTest < JavaScriptSystemTestCase
 
     assert_equal [], recorded_change_events
   end
-
-  private
-
-  def record_change_events
-    execute_script(<<~JS)
-      window.changeEvents = [];
-      document.addEventListener("change", (event) => {
-        window.changeEvents.push({ tag: event.target.tagName, value: event.target.value });
-      });
-    JS
-  end
-
-  def recorded_change_events
-    evaluate_script("window.changeEvents")
-  end
-
-  def choose_option(label)
-    find("[role='combobox']").click
-    find("[role='option']", text: label).click
-  end
 end
