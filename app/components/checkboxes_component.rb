@@ -32,7 +32,7 @@ class CheckboxesComponent < AttributeBoundFormElementComponent
   end
 
   def box_classes
-    @small ? "h-4 w-4" : "h-6 w-6"
+    @small ? "h-4 w-4 rounded-[1px]" : "h-6 w-6 rounded"
   end
 
   def icon_size
