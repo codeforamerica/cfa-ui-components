@@ -118,7 +118,7 @@ GEM
       capybara (~> 3.0)
       ferrum (~> 1.0)
     date (3.5.1)
-    debug (1.11.1)
+    debug (1.11.2)
       irb (~> 1.10)
       reline (>= 0.3.8)
     drb (2.2.3)
