@@ -1,4 +1,15 @@
-<fieldset class="<%= class_names("memorable-date", @css_class) %>" <% if @aria_labelledby %>aria-labelledby="<%= @aria_labelledby %>"<% end %>>
+<fieldset class="<%= class_names("memorable-date", @css_class) %>"
+  x-data="{
+    setValue({ year, month, day }) {
+      Alpine.$data(this.$refs.month.querySelector('.cfa-custom-select')).setValue(String(month ?? ''));
+      this.$refs.day.value = day ?? '';
+      this.$refs.year.value = year ?? '';
+    },
+    clear() {
+      this.setValue({});
+    }
+  }"
+  <% if @aria_labelledby %>aria-labelledby="<%= @aria_labelledby %>"<% end %>>
   <% invalid = @form.object.errors[@method].any? %>
   <% if @label.present? && !@hide_label %>
     <legend class="flex flex-col gap-cfa-sm mb-cfa-sm">
@@ -17,7 +28,7 @@
   <% end %>
   <div class="flex gap-cfa-sm items-end">
     <!-- MONTH -->
-    <div class="w-[176px]">
+    <div class="w-[176px]" x-ref="month">
       <%= label_tag input_id(2), @label_month, id: "#{input_id(2)}-label", class: "label block mb-cfa-sm" %>
       <div
         x-data="cfaSelect(<%= month_alpine_opts %>)"
@@ -78,6 +89,7 @@
             **field_attrs(
               value: day_value,
               id: input_id(3),
+              "x-ref": "day",
               placeholder: @placeholder_day,
               class: "w-12",
               inputmode: "numeric",
@@ -91,6 +103,7 @@
             **field_attrs(
               value: year_value,
               id: input_id(1),
+              "x-ref": "year",
               placeholder: @placeholder_year,
               class: "w-18",
               inputmode: "numeric",

@@ -15,4 +15,24 @@ class JavaScriptSystemTestCase < ApplicationSystemTestCase
   # Rails registers its own :cuprite driver from these arguments, replacing
   # any Capybara.register_driver(:cuprite), so options must be passed here.
   driven_by :cuprite, screen_size: [1400, 1400], options: {headless: true, process_timeout: 30, timeout: 30}
+
+  private
+
+  def record_change_events
+    execute_script(<<~JS)
+      window.changeEvents = [];
+      document.addEventListener("change", (event) => {
+        window.changeEvents.push({ tag: event.target.tagName, value: event.target.value });
+      });
+    JS
+  end
+
+  def recorded_change_events
+    evaluate_script("window.changeEvents")
+  end
+
+  def choose_option(label)
+    find("[role='combobox']").click
+    find("[role='option']", text: label).click
+  end
 end

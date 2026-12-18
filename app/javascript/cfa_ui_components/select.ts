@@ -8,6 +8,7 @@ type CfaSelectOpts = {
   value?: string;
   label?: string;
   activeIndex?: number;
+  placeholder?: string;
   disabled?: boolean;
   buttonId: string;
   listboxId: string;
@@ -21,6 +22,7 @@ export default function (Alpine: Alpine) {
     label: opts.label ?? "",
     options: opts.options ?? [],
     activeIndex: opts.activeIndex ?? -1,
+    placeholder: opts.placeholder ?? "",
     keyboardActive: false,
     typeahead: "",
     typeaheadTimer: null as ReturnType<typeof setTimeout> | null,
@@ -70,6 +72,24 @@ export default function (Alpine: Alpine) {
           this.$root.querySelector("input[type=hidden]")?.dispatchEvent(new Event("change", { bubbles: true }));
         });
       }
+    },
+
+    // Programmatic reset for callers outside the component; fires no `change`.
+    // An unknown value is ignored (unlike a native <select>, which blanks) so a
+    // typo can't silently wipe the user's choice.
+    setValue(value: string) {
+      const index = this.options.findIndex((option) => option.value === String(value));
+      if (index === -1 && String(value) !== "") {
+        console.warn(`cfaSelect: no option with value ${JSON.stringify(value)}`);
+        return;
+      }
+      const option = this.options[index];
+      this.value = option ? option.value : "";
+      this.label = option ? option.label : this.placeholder;
+      this.activeIndex = index;
+    },
+    clear() {
+      this.setValue("");
     },
 
     onTypeahead(char: string) {

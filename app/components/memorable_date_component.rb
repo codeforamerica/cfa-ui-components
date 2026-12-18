@@ -54,6 +54,7 @@ class MemorableDateComponent < AttributeBoundFormElementComponent
       value: month_value.to_s,
       label: initial_month_label,
       activeIndex: initial_active_index,
+      placeholder: @label_month_select,
       buttonId: input_id(2),
       listboxId: "#{input_id(2)}-listbox"
     }.to_json
