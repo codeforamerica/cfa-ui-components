@@ -59,6 +59,17 @@ class ComponentClearTest < JavaScriptSystemTestCase
     assert_equal [], recorded_change_events
   end
 
+  test "clearing a select restores its configured placeholder, not the default" do
+    visit "/rails/view_components/select_component/default"
+    select_data("placeholder = 'Pick a fruit'")
+    choose_option "Banana"
+
+    select_data("clear()")
+
+    assert_selector "button[role='combobox']", text: "Pick a fruit"
+    assert_no_selector "button[role='combobox']", text: I18n.t("cfaui.select.placeholder")
+  end
+
   test "opening a cleared select points aria-activedescendant at no option" do
     visit "/rails/view_components/select_component/default"
     choose_option "Banana"

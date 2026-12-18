@@ -295,4 +295,20 @@ class MemorableDateComponentTest < ViewComponent::TestCase
     assert_selector "span.option-label", text: "enero"
     assert_selector "span.option-label", text: "diciembre"
   end
+
+  # cfaSelect restores `placeholder` when the month is cleared. The JS default
+  # matches the gem's default label, so only a custom label proves the wiring.
+  def test_month_alpine_opts_carry_custom_placeholder
+    render_inline(MemorableDateComponent.new(
+      form: build_form,
+      method: :my_date,
+      label: "Date of birth",
+      label_month_select: "Pick a month"
+    ))
+
+    x_data = page.find("[x-data^='cfaSelect(']", visible: :all)["x-data"]
+    opts = JSON.parse(x_data[/\AcfaSelect\((.*)\)\z/m, 1])
+    assert_equal "Pick a month", opts["placeholder"]
+    assert_equal "Pick a month", opts["label"]
+  end
 end
