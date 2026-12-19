@@ -12,6 +12,14 @@ class LinkComponent < BaseComponent
     @external_sr_label = external_sr_label
   end
 
+  # Built in Ruby so no whitespace lands inside the <a>, where it renders as an
+  # underlined space after the label.
+  def call
+    link_to @url, target: ("_blank" if new_tab?), rel: ("noopener noreferrer" if new_tab?), **html_attrs do
+      safe_join([tag.span(@label), *announcement])
+    end
+  end
+
   # Whether to show the "external link" affordance (launch icon + external
   # screen-reader label). The host-level decision of what counts as external
   # is the consuming app's responsibility — pass `external:` explicitly when
@@ -29,5 +37,18 @@ class LinkComponent < BaseComponent
   def new_tab?
     return @new_tab unless @new_tab.nil?
     true
+  end
+
+  private
+
+  def announcement
+    if external?
+      launch_icon = inline_icon("launch", size: 20, label: nil, css_class: "inline-block ml-0.5 align-middle")
+      [tag.span(@external_sr_label, class: "sr-only"), " ", launch_icon]
+    elsif new_tab?
+      [tag.span(@sr_label, class: "sr-only")]
+    else
+      []
+    end
   end
 end
