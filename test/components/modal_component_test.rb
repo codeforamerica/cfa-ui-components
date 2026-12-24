@@ -3,9 +3,12 @@
 require "test_helper"
 
 class ModalComponentTest < ViewComponent::TestCase
-  def test_renders_with_name_in_x_id
-    render_inline(ModalComponent.new(name: "confirm"))
-    assert_selector "div[x-id*='confirm-title']"
+  def test_dialog_is_labelled_by_static_header_id
+    render_inline(ModalComponent.new(name: "confirm")) do |c|
+      c.with_header { "Are you sure?" }
+    end
+    assert_selector "[role='dialog'][aria-labelledby='confirm-modal-title']"
+    assert_selector "h1#confirm-modal-title", text: "Are you sure?"
   end
 
   def test_renders_header_slot
