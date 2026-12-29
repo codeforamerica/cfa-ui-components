@@ -1,0 +1,20 @@
+<%# form OUTSIDE the card so the conditional is a direct child of .cfa-card — mirrors real app usage %>
+<% model = FormComponentPreview::TestModel.new(favorite_fruits: "banana") %>
+<%= form_with url: "/", method: :post, model: model do |f| %>
+  <%= render CardComponent.new do %>
+    <h2>Shown conditional between siblings</h2>
+    <%= render RadioButtonsComponent.new(form: f, method: :favorite_fruits, collection: FormComponentPreview.fruit_options, item_value_method: :value, item_label_method: :label, legend: "What are your favorite fruits?") %>
+    <%= render ConditionalComponent.new(method: :favorite_fruits, value: "banana", content_description: "Followup banana question") do %>
+      <p data-testid="shown-conditional-content">Why bananas?</p>
+    <% end %>
+    <p data-testid="after-shown-conditional">Text after the conditional</p>
+  <% end %>
+
+  <%= render CardComponent.new do %>
+    <%= render ConditionalComponent.new(method: :favorite_fruits, value: "apple", content_description: "Followup apple question") do %>
+      <p>Why apples?</p>
+    <% end %>
+    <h2 data-testid="after-hidden-conditional">Hidden conditional as first child</h2>
+    <p>Nothing should sit above the heading.</p>
+  <% end %>
+<% end %>

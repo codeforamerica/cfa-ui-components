@@ -2,9 +2,8 @@
    (cfa-base layer) so this components bundle stays class-scoped and doesn't
    restyle a host app's own form elements. */
 
-/* `mx-0`, not `m-0`: only the browser's default fieldset margin is horizontal
-   (`0 2px`). Zeroing vertical margin too would clobber layout spacing like
-   `.cfa-card > * + *`. */
+/* `mx-0`: the browser's default fieldset margin is horizontal (`0 2px`).
+   Vertical spacing comes from the parent's gap (e.g. `.cfa-card`). */
 .fieldset-group {
     @apply border-none p-0 mx-0 min-w-0;
 }

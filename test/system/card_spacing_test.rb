@@ -2,37 +2,71 @@
 
 require "application_system_test_case"
 
-# Cascade-contract test: asserts the *computed* spacing that encodes design
+# Cascade-contract test: asserts the *rendered* spacing that encodes design
 # intent, rather than pixel-diffing. Catches cascade / layer-order regressions
-# deterministically (e.g. a fieldset margin reset overriding `.cfa-card > * + *`)
-# without being brittle to unrelated changes.
+# deterministically (e.g. a fieldset margin stacking on top of `.cfa-card`'s
+# gap) without being brittle to unrelated changes.
 #
 # NOTE: this is only trustworthy because the preview layout loads the single
 # compiled `application` bundle. The old `stylesheet_link_tag :app` glob
 # double-loaded CSS and masked exactly this class of bug.
 class CardSpacingTest < JavaScriptSystemTestCase
   # --spacing-cfa-med
-  CARD_CHILD_GAP = "16px"
+  CARD_CHILD_GAP = 16
+  # --spacing-cfa-lg padding + 1px border
+  CARD_TOP_INSET = 25
 
-  test "a fieldset directly inside a card keeps its top margin below the heading" do
+  test "a fieldset directly inside a card sits one gap below the heading" do
     visit "/rails/view_components/card_component/card_with_radio_fieldset"
 
-    margin_top = evaluate_script(
-      "getComputedStyle(document.querySelector('.cfa-card > fieldset.fieldset-group')).marginTop"
-    )
-    assert_equal CARD_CHILD_GAP, margin_top,
-      "The fieldset should keep `.cfa-card > * + *` spacing below the heading; " \
-      "a margin reset on `.fieldset-group` likely collapsed it."
+    assert_equal CARD_CHILD_GAP, gap_between(".cfa-card > h2", ".cfa-card > fieldset.fieldset-group"),
+      "The fieldset should sit one `.cfa-card` gap below the heading; " \
+      "a margin on `.fieldset-group` likely stacked on top of it."
   end
 
-  test "a memorable date directly inside a card keeps its top margin below the previous field" do
+  test "a memorable date directly inside a card sits one gap below the previous field" do
     visit "/rails/view_components/card_component/card_with_memorable_date"
 
-    margin_top = evaluate_script(
-      "getComputedStyle(document.querySelector('.cfa-card > fieldset.memorable-date')).marginTop"
-    )
-    assert_equal CARD_CHILD_GAP, margin_top,
-      "The memorable date should keep `.cfa-card > * + *` spacing below the previous field; " \
-      "a margin reset on `.memorable-date` likely collapsed it."
+    gap = evaluate_script(<<~JS)
+      (() => {
+        const date = document.querySelector('.cfa-card > fieldset.memorable-date');
+        return Math.round(date.getBoundingClientRect().top - date.previousElementSibling.getBoundingClientRect().bottom);
+      })()
+    JS
+    assert_equal CARD_CHILD_GAP, gap,
+      "The memorable date should sit one `.cfa-card` gap below the previous field; " \
+      "a margin on `.memorable-date` likely stacked on top of it."
+  end
+
+  test "a shown conditional inside a card is spaced like any other child" do
+    visit "/rails/view_components/card_component/card_with_conditional"
+    assert_text "Why bananas?"
+
+    assert_equal CARD_CHILD_GAP, gap_between(".cfa-card fieldset", "[data-testid='shown-conditional-content']")
+    assert_equal CARD_CHILD_GAP, gap_between("[data-testid='shown-conditional-content']", "[data-testid='after-shown-conditional']")
+  end
+
+  test "a hidden conditional as a card's first child adds no space" do
+    visit "/rails/view_components/card_component/card_with_conditional"
+    assert_no_text "Why apples?"
+
+    inset = evaluate_script(<<~JS)
+      Math.round(
+        document.querySelector("[data-testid='after-hidden-conditional']").getBoundingClientRect().top -
+        document.querySelectorAll('.cfa-card')[1].getBoundingClientRect().top
+      )
+    JS
+    assert_equal CARD_TOP_INSET, inset
+  end
+
+  private
+
+  def gap_between(above, below)
+    evaluate_script(<<~JS)
+      Math.round(
+        document.querySelector(#{below.to_json}).getBoundingClientRect().top -
+        document.querySelector(#{above.to_json}).getBoundingClientRect().bottom
+      )
+    JS
   end
 end

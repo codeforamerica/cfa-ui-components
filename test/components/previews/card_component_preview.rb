@@ -23,6 +23,9 @@ class CardComponentPreview < FormComponentPreview
   def card_with_memorable_date
   end
 
+  def card_with_conditional
+  end
+
   def basic_info_form
   end
 
