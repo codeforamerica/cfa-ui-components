@@ -29,6 +29,25 @@ class LinkComponentTest < ViewComponent::TestCase
     assert_no_selector "span.sr-only"
   end
 
+  def test_link_has_no_whitespace_after_its_label_for_the_underline_to_cover
+    [
+      {label: "Privacy", url: "/privacy"},
+      {label: "Privacy", url: "/privacy", new_tab: false},
+      {label: "Visit us", url: "https://example.com"}
+    ].each do |args|
+      link = render_inline(LinkComponent.new(**args, sr_label: "Opens in a new tab", external_sr_label: "External, opens in a new tab")).at_css("a")
+
+      assert_no_match(/\s\z/, link.inner_html)
+      assert_no_match(/\A\s/, link.inner_html)
+    end
+  end
+
+  def test_internal_link_has_no_whitespace_between_label_and_announcement
+    link = render_inline(LinkComponent.new(label: "Privacy", url: "/privacy", sr_label: "Opens in a new tab", external_sr_label: "External, opens in a new tab")).at_css("a")
+
+    assert_equal "PrivacyOpens in a new tab", link.text
+  end
+
   def test_external_override_suppresses_icon_for_absolute_url
     # Consuming apps pass `external: false` for absolute links back to their own
     # host so they don't get the external affordance.
