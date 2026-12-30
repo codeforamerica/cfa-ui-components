@@ -29,6 +29,14 @@ class CardComponentPreview < FormComponentPreview
   def basic_info_form
   end
 
+  def with_card_level_error
+    render(CardComponent.new) do
+      content_tag(:h2, "Dependents") +
+        content_tag(:p, "No dependents added yet.") +
+        content_tag(:p, "Add at least one dependent.", class: "form_errors type-body-label")
+    end
+  end
+
   def with_interspersed_headings
     render(CardComponent.new) do
       content_tag(:h2, "Name") +

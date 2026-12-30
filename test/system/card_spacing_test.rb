@@ -13,6 +13,8 @@ require "application_system_test_case"
 class CardSpacingTest < JavaScriptSystemTestCase
   # --spacing-cfa-med
   CARD_CHILD_GAP = 16
+  # --spacing-cfa-sm
+  ERROR_GAP = 8
   # --spacing-cfa-lg padding + 1px border
   CARD_TOP_INSET = 25
 
@@ -57,6 +59,14 @@ class CardSpacingTest < JavaScriptSystemTestCase
       )
     JS
     assert_equal CARD_TOP_INSET, inset
+  end
+
+  test "an error directly inside a card sits close to the item above" do
+    visit "/rails/view_components/card_component/with_card_level_error"
+
+    assert_equal ERROR_GAP, gap_between(".cfa-card > p:not(.form_errors)", ".cfa-card > .form_errors"),
+      "A card-level error should sit `cfa-sm` below the item above; " \
+      "its own margin likely stacked on top of the `.cfa-card` gap."
   end
 
   private
