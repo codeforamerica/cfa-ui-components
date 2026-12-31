@@ -1,6 +1,6 @@
 <%# Mirrors gyraffe's BasicInfoController edit form: a CardComponent with a form inside it. %>
 <%# Each label+input renders as a cfa-stack-sm (8px); the gap *between* the stacks (and headings) %>
-<%# should be md (16px), supplied by `.cfa-card > * + *`. %>
+<%# should be md (16px), supplied by `.cfa-card`'s gap. %>
 <%= form_with url: "/", method: :post, model: FormComponentPreview::TestModel.new, data: {turbo: false} do |f| %>
   <%= render CardComponent.new do %>
     <h2>Name</h2>

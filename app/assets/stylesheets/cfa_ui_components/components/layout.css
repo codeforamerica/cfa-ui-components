@@ -22,8 +22,16 @@
         @apply cfa-stack cfa-container px-cfa-med md:px-0 py-cfa-xl;
     }
 
-    .cfa-card > * + * {
-        margin-top: var(--spacing-cfa-med);
+    /* `gap`, not `* + *` margins: card content is indeterminate, and a
+       ConditionalComponent (`display: contents` wrapper) must add no space
+       when hidden and normal spacing when shown. */
+    .cfa-card {
+        @apply cfa-stack-med;
+    }
+
+    /* Errors sit `cfa-sm` below the item they describe, not a full gap. */
+    .cfa-card > :is(.form_errors, .form_warning) {
+        margin-top: calc(var(--spacing-cfa-sm) - var(--spacing-cfa-med));
     }
 
     header,
